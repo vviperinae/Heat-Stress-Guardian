@@ -1,0 +1,66 @@
+# heat stress guardian dashboard: mqtt -> telegraf -> influxdb -> grafana
+# start:  docker compose up -d        open:  http://localhost:3000   (login admin / hsgadmin, or just view)
+# local broker instead of the public one:  docker compose --profile local up -d   (see README)
+services:
+  influxdb:
+    image: influxdb:2.7
+    restart: unless-stopped
+    ports:
+      - "8086:8086"
+    environment:
+      DOCKER_INFLUXDB_INIT_MODE: setup
+      DOCKER_INFLUXDB_INIT_USERNAME: admin
+      DOCKER_INFLUXDB_INIT_PASSWORD: hsgadmin123
+      DOCKER_INFLUXDB_INIT_ORG: hsg
+      DOCKER_INFLUXDB_INIT_BUCKET: hsg
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: hsg-demo-token
+    volumes:
+      - influx-data:/var/lib/influxdb2
+
+  telegraf:
+    image: telegraf:1.30
+    restart: unless-stopped
+    depends_on:
+      - influxdb
+    environment:
+      MQTT_SERVER: ${MQTT_SERVER}
+      MQTT_TOPIC: ${MQTT_TOPIC}
+      INFLUX_TOKEN: hsg-demo-token
+    volumes:
+      - ./telegraf/telegraf.conf:/etc/telegraf/telegraf.conf:ro
+
+  grafana:
+    image: grafana/grafana:11.2.0
+    restart: unless-stopped
+    depends_on:
+      - influxdb
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: hsgadmin
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_USERS_DEFAULT_THEME: dark
+      GF_DASHBOARDS_MIN_REFRESH_INTERVAL: 1s
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/hsg.json
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+
+  # optional private broker, only started with --profile local
+  mosquitto:
+    image: eclipse-mosquitto:2
+    profiles: ["local"]
+    restart: unless-stopped
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+
+volumes:
+  influx-data:
+  grafana-data:
