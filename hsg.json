@@ -1,0 +1,1315 @@
+{
+ "uid": "hsg-main",
+ "title": "Heat Stress Guardian",
+ "tags": [
+  "hsg"
+ ],
+ "timezone": "browser",
+ "schemaVersion": 39,
+ "version": 1,
+ "refresh": "2s",
+ "time": {
+  "from": "now-10m",
+  "to": "now"
+ },
+ "editable": true,
+ "graphTooltip": 1,
+ "panels": [
+  {
+   "id": 1,
+   "type": "row",
+   "title": "SUPERVISOR VIEW",
+   "collapsed": false,
+   "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 1
+   },
+   "panels": []
+  },
+  {
+   "id": 2,
+   "type": "stat",
+   "title": "Worker status",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "hsg-influx"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 1,
+    "w": 8,
+    "h": 6
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "hsg-influx"
+     },
+     "query": "from(bucket: \"hsg\")\n  |> range(start: -15m)\n  |> filter(fn: (r) => r._measurement == \"hsg\" and r._field == \"risk\")\n  |> last()\n  |> map(fn: (r) => ({_time: r._time, _value: if float(v: int(v: now()) - int(v: r._time)) / 1000000000.0 > 12.0 then 4.0 else r._value}))"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "mappings": [
+      {
+       "type": "value",
+       "options": {
+        "0": {
+         "text": "SAFE",
+         "color": "green",
+         "index": 0
+        },
+        "1": {
+         "text": "CAUTION",
+         "color": "yellow",
+         "index": 1
+        },
+        "2": {
+         "text": "WARNING",
+         "color": "orange",
+         "index": 2
+        },
+        "3": {
+         "text": "DANGER",
+         "color": "red",
+         "index": 3
+        },
+        "4": {
+         "text": "LINK LOST",
+         "color": "purple",
+         "index": 4
+        }
+       }
+      }
+     ],
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "blue",
+        "value": null
+       }
+      ]
+     },
+     "noValue": "NO DATA"
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "background",
+    "graphMode": "none",
+    "textMode": "auto",
+    "justifyMode": "center",
+    "orientation": "auto"
+   }
+  },
+  {
+   "id": 3,
+   "type": "stat",
+   "title": "Seconds since last reading",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "hsg-influx"
+   },
+   "gridPos": {
+    "x": 8,
+    "y": 1,
+    "w": 4,
+    "h": 6
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "hsg-influx"
+     },
+     "query": "from(bucket: \"hsg\")\n  |> range(start: -15m)\n  |> filter(fn: (r) => r._measurement == \"hsg\" and r._field == \"seq\")\n  |> last()\n  |> map(fn: (r) => ({_time: r._time, _value: float(v: int(v: now()) - int(v: r._time)) / 1000000000.0}))"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "mappings": [],
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       },
+       {
+        "color": "orange",
+        "value": 6
+       },
+       {
+        "color": "red",
+        "value": 12
+       }
+      ]
+     },
+     "unit": "s",
+     "decimals": 0,
+     "noValue": "NO DATA"
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "background",
+    "graphMode": "none",
+    "textMode": "auto",
+    "justifyMode": "center",
+    "orientation": "auto"
+   }
+  },
+  {
+   "id": 4,
+   "type": "stat",
+   "title": "Uplink in use",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "hsg-influx"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 1,
+    "w": 4,
+    "h": 6
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "hsg-influx"
+     },
+     "query": "from(bucket: \"hsg\")\n  |> range(start: -15m)\n  |> filter(fn: (r) => r._measurement == \"hsg\" and r._field == \"via\")\n  |> last()\n"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "mappings": [
+      {
+       "type": "value",
+       "options": {
+        "1": {
+         "text": "ETHERNET",
+         "color": "blue",
+         "index": 0
+        },
+        "2": {
+         "text": "WIFI",
+         "color": "teal",
+         "index": 1
+        }
+       }
+      }
+     ],
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "blue",
+        "value": null
+       }
+      ]
+     },
+     "noValue": "NO DATA"
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "background",
+    "graphMode": "none",
+    "textMode": "auto",
+    "justifyMode": "center",
+    "orientation": "auto"
+   }
+  },
+  {
+   "id": 5,
+   "type": "stat",
+   "title": "Danger in",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "hsg-influx"
+   },
+   "gridPos": {
+    "x": 16,
+    "y": 1,
+    "w": 4,
+    "h": 6
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "hsg-influx"
+     },
+     "query": "from(bucket: \"hsg\")\n  |> range(start: -15m)\n  |> filter(fn: (r) => r._measurement == \"hsg\" and r._field == \"mins\")\n  |> last()\n"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "mappings": [
+      {
+       "type": "value",
+       "options": {
+        "-1": {
+         "text": "no rising trend",
+         "color": "green",
+         "index": 0
+        },
+        "0": {
+         "text": "DANGER NOW",
+         "color": "red",
+         "index": 1
+        }
+       }
+      }
+     ],
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "red",
+        "value": null
+       },
+       {
+        "color": "orange",
+        "value": 6
+       },
+       {
+        "color": "green",
+        "value": 16
+       }
+      ]
+     },
+     "unit": "suffix: min",
+     "decimals": 0,
+     "noValue": "NO DATA"
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "background",
+    "graphMode": "none",
+    "textMode": "auto",
+    "justifyMode": "center",
+    "orientation": "auto"
+   }
+  },
+  {
+   "id": 6,
+   "type": "stat",
+   "title": "Data source",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "hsg-influx"
+   },
+   "gridPos": {
+    "x": 20,
+    "y": 1,
+    "w": 4,
+    "h": 6
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "hsg-influx"
+     },
+     "query": "from(bucket: \"hsg\")\n  |> range(start: -15m)\n  |> filter(fn: (r) => r._measurement == \"hsg\" and r._field == \"demo\")\n  |> last()\n"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "mappings": [
+      {
+       "type": "value",
+       "options": {
+        "0": {
+         "text": "LIVE sensors",
+         "color": "green",
+         "index": 0
+        },
+        "1": {
+         "text": "DEMO (pots)",
+         "color": "blue",
+         "index": 1
+        }
+       }
+      }
+     ],
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "blue",
+        "value": null
+       }
+      ]
+     },
+     "noValue": "NO DATA"
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "background",
+    "graphMode": "none",
+    "textMode": "auto",
+    "justifyMode": "center",
+    "orientation": "auto"
+   }
+  },
+  {
+   "id": 7,
+   "type": "stat",
+   "title": "SOS",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "hsg-influx"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 7,
+    "w": 4,
+    "h": 3
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "hsg-influx"
+     },
+     "query": "from(bucket: \"hsg\")\n  |> range(start: -15m)\n  |> filter(fn: (r) => r._measurement == \"hsg\" and r._field == \"sos\")\n  |> last()\n"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "mappings": [
+      {
+       "type": "value",
+       "options": {
+        "0": {
+         "text": "clear",
+         "color": "green",
+         "index": 0
+        },
+        "1": {
+         "text": "ACTIVE",
+         "color": "red",
+         "index": 1
+        }
+       }
+      }
+     ],
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "blue",
+        "value": null
+       }
+      ]
+     },
+     "noValue": "NO DATA"
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "background",
+    "graphMode": "none",
+    "textMode": "auto",
+    "justifyMode": "center",
+    "orientation": "auto"
+   }
+  },
+  {
+   "id": 8,
+   "type": "stat",
+   "title": "Fall alarm",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "hsg-influx"
+   },
+   "gridPos": {
+    "x": 4,
+    "y": 7,
+    "w": 4,
+    "h": 3
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "hsg-influx"
+     },
+     "query": "from(bucket: \"hsg\")\n  |> range(start: -15m)\n  |> filter(fn: (r) => r._measurement == \"hsg\" and r._field == \"fall\")\n  |> last()\n"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "mappings": [
+      {
+       "type": "value",
+       "options": {
+        "0": {
+         "text": "clear",
+         "color": "green",
+         "index": 0
+        },
+        "1": {
+         "text": "ACTIVE",
+         "color": "red",
+         "index": 1
+        }
+       }
+      }
+     ],
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "blue",
+        "value": null
+       }
+      ]
+     },
+     "noValue": "NO DATA"
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "background",
+    "graphMode": "none",
+    "textMode": "auto",
+    "justifyMode": "center",
+    "orientation": "auto"
+   }
+  },
+  {
+   "id": 9,
+   "type": "stat",
+   "title": "No movement",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "hsg-influx"
+   },
+   "gridPos": {
+    "x": 8,
+    "y": 7,
+    "w": 4,
+    "h": 3
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "hsg-influx"
+     },
+     "query": "from(bucket: \"hsg\")\n  |> range(start: -15m)\n  |> filter(fn: (r) => r._measurement == \"hsg\" and r._field == \"inact\")\n  |> last()\n"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "mappings": [
+      {
+       "type": "value",
+       "options": {
+        "0": {
+         "text": "clear",
+         "color": "green",
+         "index": 0
+        },
+        "1": {
+         "text": "ACTIVE",
+         "color": "red",
+         "index": 1
+        }
+       }
+      }
+     ],
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "blue",
+        "value": null
+       }
+      ]
+     },
+     "noValue": "NO DATA"
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "background",
+    "graphMode": "none",
+    "textMode": "auto",
+    "justifyMode": "center",
+    "orientation": "auto"
+   }
+  },
+  {
+   "id": 10,
+   "type": "stat",
+   "title": "Sensor fault",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "hsg-influx"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 7,
+    "w": 4,
+    "h": 3
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "hsg-influx"
+     },
+     "query": "from(bucket: \"hsg\")\n  |> range(start: -15m)\n  |> filter(fn: (r) => r._measurement == \"hsg\" and r._field == \"fault\")\n  |> last()\n"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "mappings": [
+      {
+       "type": "value",
+       "options": {
+        "0": {
+         "text": "clear",
+         "color": "green",
+         "index": 0
+        },
+        "1": {
+         "text": "ACTIVE",
+         "color": "red",
+         "index": 1
+        }
+       }
+      }
+     ],
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "blue",
+        "value": null
+       }
+      ]
+     },
+     "noValue": "NO DATA"
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "background",
+    "graphMode": "none",
+    "textMode": "auto",
+    "justifyMode": "center",
+    "orientation": "auto"
+   }
+  },
+  {
+   "id": 11,
+   "type": "stat",
+   "title": "Fall question",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "hsg-influx"
+   },
+   "gridPos": {
+    "x": 16,
+    "y": 7,
+    "w": 4,
+    "h": 3
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "hsg-influx"
+     },
+     "query": "from(bucket: \"hsg\")\n  |> range(start: -15m)\n  |> filter(fn: (r) => r._measurement == \"hsg\" and r._field == \"ask\")\n  |> last()\n"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "mappings": [
+      {
+       "type": "value",
+       "options": {
+        "0": {
+         "text": "none",
+         "color": "green",
+         "index": 0
+        },
+        "1": {
+         "text": "ASKING WORKER",
+         "color": "orange",
+         "index": 1
+        }
+       }
+      }
+     ],
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "blue",
+        "value": null
+       }
+      ]
+     },
+     "noValue": "NO DATA"
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "background",
+    "graphMode": "none",
+    "textMode": "auto",
+    "justifyMode": "center",
+    "orientation": "auto"
+   }
+  },
+  {
+   "id": 12,
+   "type": "stat",
+   "title": "Activity",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "hsg-influx"
+   },
+   "gridPos": {
+    "x": 20,
+    "y": 7,
+    "w": 4,
+    "h": 3
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "hsg-influx"
+     },
+     "query": "from(bucket: \"hsg\")\n  |> range(start: -15m)\n  |> filter(fn: (r) => r._measurement == \"hsg\" and r._field == \"act\")\n  |> last()\n"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "mappings": [
+      {
+       "type": "value",
+       "options": {
+        "0": {
+         "text": "REST",
+         "color": "blue",
+         "index": 0
+        },
+        "1": {
+         "text": "LIGHT",
+         "color": "teal",
+         "index": 1
+        },
+        "2": {
+         "text": "HEAVY",
+         "color": "orange",
+         "index": 2
+        }
+       }
+      }
+     ],
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "blue",
+        "value": null
+       }
+      ]
+     },
+     "noValue": "NO DATA"
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "background",
+    "graphMode": "none",
+    "textMode": "auto",
+    "justifyMode": "center",
+    "orientation": "auto"
+   }
+  },
+  {
+   "id": 13,
+   "type": "row",
+   "title": "WORKER VIEW",
+   "collapsed": false,
+   "gridPos": {
+    "x": 0,
+    "y": 10,
+    "w": 24,
+    "h": 1
+   },
+   "panels": []
+  },
+  {
+   "id": 14,
+   "type": "stat",
+   "title": "Temperature",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "hsg-influx"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 11,
+    "w": 4,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "hsg-influx"
+     },
+     "query": "from(bucket: \"hsg\")\n  |> range(start: -15m)\n  |> filter(fn: (r) => r._measurement == \"hsg\" and r._field == \"temp\")\n  |> last()\n"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "mappings": [],
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "blue",
+        "value": null
+       }
+      ]
+     },
+     "unit": "celsius",
+     "decimals": 1,
+     "noValue": "NO DATA"
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "value",
+    "graphMode": "none",
+    "textMode": "auto",
+    "justifyMode": "center",
+    "orientation": "auto"
+   }
+  },
+  {
+   "id": 15,
+   "type": "stat",
+   "title": "Humidity",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "hsg-influx"
+   },
+   "gridPos": {
+    "x": 4,
+    "y": 11,
+    "w": 4,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "hsg-influx"
+     },
+     "query": "from(bucket: \"hsg\")\n  |> range(start: -15m)\n  |> filter(fn: (r) => r._measurement == \"hsg\" and r._field == \"rh\")\n  |> last()\n"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "mappings": [],
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "blue",
+        "value": null
+       }
+      ]
+     },
+     "unit": "humidity",
+     "decimals": 0,
+     "noValue": "NO DATA"
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "value",
+    "graphMode": "none",
+    "textMode": "auto",
+    "justifyMode": "center",
+    "orientation": "auto"
+   }
+  },
+  {
+   "id": 16,
+   "type": "stat",
+   "title": "WBGT",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "hsg-influx"
+   },
+   "gridPos": {
+    "x": 8,
+    "y": 11,
+    "w": 4,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "hsg-influx"
+     },
+     "query": "from(bucket: \"hsg\")\n  |> range(start: -15m)\n  |> filter(fn: (r) => r._measurement == \"hsg\" and r._field == \"wbgt\")\n  |> last()\n"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "mappings": [],
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "blue",
+        "value": null
+       }
+      ]
+     },
+     "unit": "celsius",
+     "decimals": 1,
+     "noValue": "NO DATA"
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "value",
+    "graphMode": "none",
+    "textMode": "auto",
+    "justifyMode": "center",
+    "orientation": "auto"
+   }
+  },
+  {
+   "id": 17,
+   "type": "state-timeline",
+   "title": "Risk level history",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "hsg-influx"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 11,
+    "w": 12,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "hsg-influx"
+     },
+     "query": "from(bucket: \"hsg\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"hsg\" and r._field == \"risk\")\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "mappings": [
+      {
+       "type": "value",
+       "options": {
+        "0": {
+         "text": "SAFE",
+         "color": "green",
+         "index": 0
+        },
+        "1": {
+         "text": "CAUTION",
+         "color": "yellow",
+         "index": 1
+        },
+        "2": {
+         "text": "WARNING",
+         "color": "orange",
+         "index": 2
+        },
+        "3": {
+         "text": "DANGER",
+         "color": "red",
+         "index": 3
+        }
+       }
+      }
+     ],
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       }
+      ]
+     },
+     "custom": {
+      "fillOpacity": 80,
+      "lineWidth": 0
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "showValue": "never",
+    "mergeValues": true,
+    "rowHeight": 0.8,
+    "legend": {
+     "showLegend": false
+    }
+   }
+  },
+  {
+   "id": 18,
+   "type": "timeseries",
+   "title": "Temperature and WBGT",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "hsg-influx"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 15,
+    "w": 14,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "hsg-influx"
+     },
+     "query": "from(bucket: \"hsg\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"hsg\" and (r._field == \"temp\" or r._field == \"wbgt\"))\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "lineWidth": 2,
+      "fillOpacity": 10,
+      "showPoints": "never"
+     },
+     "unit": "celsius"
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    },
+    "tooltip": {
+     "mode": "multi"
+    }
+   }
+  },
+  {
+   "id": 19,
+   "type": "timeseries",
+   "title": "Minutes to danger (-1 = no rising trend)",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "hsg-influx"
+   },
+   "gridPos": {
+    "x": 14,
+    "y": 15,
+    "w": 10,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "hsg-influx"
+     },
+     "query": "from(bucket: \"hsg\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"hsg\" and (r._field == \"mins\"))\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "lineWidth": 2,
+      "fillOpacity": 10,
+      "showPoints": "never"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    },
+    "tooltip": {
+     "mode": "multi"
+    }
+   }
+  },
+  {
+   "id": 20,
+   "type": "state-timeline",
+   "title": "Activity history",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "hsg-influx"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 23,
+    "w": 24,
+    "h": 3
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "hsg-influx"
+     },
+     "query": "from(bucket: \"hsg\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"hsg\" and r._field == \"act\")\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "mappings": [
+      {
+       "type": "value",
+       "options": {
+        "0": {
+         "text": "REST",
+         "color": "blue",
+         "index": 0
+        },
+        "1": {
+         "text": "LIGHT",
+         "color": "teal",
+         "index": 1
+        },
+        "2": {
+         "text": "HEAVY",
+         "color": "orange",
+         "index": 2
+        }
+       }
+      }
+     ],
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       }
+      ]
+     },
+     "custom": {
+      "fillOpacity": 80,
+      "lineWidth": 0
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "showValue": "never",
+    "mergeValues": true,
+    "rowHeight": 0.8,
+    "legend": {
+     "showLegend": false
+    }
+   }
+  }
+ ],
+ "templating": {
+  "list": []
+ },
+ "annotations": {
+  "list": []
+ }
+}
