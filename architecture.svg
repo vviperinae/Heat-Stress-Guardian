@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" font-family="Arial, Helvetica, sans-serif" font-size="14">
+  <defs><marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#333"/></marker></defs>
+  <rect width="900" height="420" fill="#ffffff"/>
+  <text x="450" y="28" text-anchor="middle" font-size="20" font-weight="bold">Heat Stress Guardian: three layers</text>
+  <rect x="20" y="60" width="250" height="210" rx="10" fill="#e8f5e9" stroke="#2e7d32" stroke-width="2"/>
+  <text x="145" y="84" text-anchor="middle" font-weight="bold">LAYER 1: worker unit (LPC1768)</text>
+  <text x="145" y="110" text-anchor="middle">DHT11 + LM75: temperature, humidity</text>
+  <text x="145" y="130" text-anchor="middle">accelerometer: movement, fall</text>
+  <text x="145" y="150" text-anchor="middle">WBGT + 60 s trend: danger in N min</text>
+  <text x="145" y="170" text-anchor="middle">LED, buzzer, voice, LCD, joystick</text>
+  <text x="145" y="200" text-anchor="middle" font-weight="bold">alarms work with no network</text>
+  <text x="145" y="224" text-anchor="middle">asks "are you okay?" before a fall alarm</text>
+  <rect x="330" y="60" width="220" height="80" rx="10" fill="#fff3e0" stroke="#ef6c00" stroke-width="2"/>
+  <text x="440" y="84" text-anchor="middle" font-weight="bold">LAYER 2: Arduino console</text>
+  <text x="440" y="106" text-anchor="middle">shows status, LINK LOST after 3 s</text>
+  <text x="440" y="126" text-anchor="middle">sends clear-alarm and limit commands</text>
+  <line x1="270" y1="100" x2="328" y2="100" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <text x="299" y="92" text-anchor="middle" font-size="12">UART</text>
+  <rect x="330" y="170" width="220" height="50" rx="10" fill="#e3f2fd" stroke="#1565c0" stroke-width="2"/>
+  <text x="440" y="192" text-anchor="middle">Ethernet (lab LAN)</text>
+  <text x="440" y="210" text-anchor="middle" font-size="12">main uplink, MQTT</text>
+  <rect x="330" y="240" width="220" height="60" rx="10" fill="#e3f2fd" stroke="#1565c0" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="440" y="262" text-anchor="middle">ESP-01S + WiFi hotspot</text>
+  <text x="440" y="280" text-anchor="middle" font-size="12">backup uplink while Ethernet is down</text>
+  <line x1="270" y1="195" x2="328" y2="195" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="270" y1="250" x2="328" y2="265" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <rect x="610" y="170" width="130" height="130" rx="10" fill="#f3e5f5" stroke="#6a1b9a" stroke-width="2"/>
+  <text x="675" y="196" text-anchor="middle" font-weight="bold">MQTT broker</text>
+  <text x="675" y="216" text-anchor="middle" font-size="12">broker.hivemq.com</text>
+  <text x="675" y="236" text-anchor="middle" font-size="12">or local Mosquitto</text>
+  <line x1="550" y1="195" x2="608" y2="205" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="550" y1="270" x2="608" y2="265" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <rect x="580" y="330" width="300" height="70" rx="10" fill="#fce4ec" stroke="#ad1457" stroke-width="2"/>
+  <text x="730" y="352" text-anchor="middle" font-weight="bold">LAYER 3: Docker on the laptop</text>
+  <text x="730" y="372" text-anchor="middle">Telegraf, InfluxDB, Grafana</text>
+  <text x="730" y="390" text-anchor="middle" font-size="12">supervisor view, worker view, history</text>
+  <line x1="675" y1="300" x2="700" y2="328" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+</svg>
