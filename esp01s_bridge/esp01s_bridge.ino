@@ -1,24 +1,20 @@
-// esp-01s bridge: reads S lines from the lpc and publishes them as json over mqtt (wifi uplink)
-// the lpc only sends lines here while its ethernet uplink is down, so this is the backup path
-// led on the esp: fast blink = looking for wifi, short on-blink every 3 s = wifi ok but no broker,
+// esp-01s bridge: reads S lines from the lpc and publishes them as json over mqtt
+// led on the esp: fast blink = looking for wifi, slow blink = wifi ok but no broker,
 // steady on = connected, short off-blink = reading sent
-// every second the esp also tells the lpc "W,1" (wifi and broker up) or "W,0"
-// board: Generic ESP8266 Module, flash size 1 MB, library: PubSubClient by Nick O'Leary
 #include <ESP8266WiFi.h>
 #include <PubSubClient.h>
 
-const char *WIFI_NAME = "your-hotspot-name"; // 2.4 GHz only
-const char *WIFI_PASS = "your-hotspot-password";
+const char *WIFI_NAME = "wifiname";
+const char *WIFI_PASS = "password";
 const char *BROKER = "broker.hivemq.com";
 const int BROKER_PORT = 1883;
-const char *TOPIC = "hsg/HI-ME-x7k29q/telemetry"; // same topic as the lpc and the docker .env
+const char *TOPIC = "hsg/HI-ME-x7k29q/telemetry";
 const int LED_PIN = 2;
 
 WiFiClient wifiClient;
 PubSubClient mqtt(wifiClient);
 String line = "";
 unsigned long lastTry = 0;
-unsigned long lastStatus = 0;
 
 void ledOn()
 {
@@ -73,13 +69,13 @@ bool connectMqtt()
     return false;
 }
 
-// turn "S,seq,temp10,rh,wbgt10,risk,flags,mins,act,demo,ask" into json and publish
+// turn "S,seq,temp10,rh,wbgt10,risk,flags,mins" into json and publish
 void handleLine(String s)
 {
-    long v[10];
+    long v[7];
     int count = 0;
     int start = 2;
-    char json[260];
+    char json[160];
 
     if (!s.startsWith("S,"))
     {
@@ -90,7 +86,7 @@ void handleLine(String s)
     {
         if (i == (int)s.length() || s.charAt(i) == ',')
         {
-            if (count < 10)
+            if (count < 7)
             {
                 v[count] = s.substring(start, i).toInt();
                 count++;
@@ -99,16 +95,14 @@ void handleLine(String s)
         }
     }
 
-    if (count < 10)
+    if (count < 7)
     {
         return;
     }
 
-    // flags: 1 sos, 2 fall alarm, 4 no movement, 8 sensor fault
     snprintf(json, sizeof(json),
-             R"({"seq":%ld,"temp":%ld.%ld,"rh":%ld,"wbgt":%ld.%ld,"risk":%ld,"flags":%ld,"mins":%ld,"act":%ld,"demo":%ld,"ask":%ld,"sos":%ld,"fall":%ld,"inact":%ld,"fault":%ld,"via":2})",
-             v[0], v[1] / 10, v[1] % 10, v[2], v[3] / 10, v[3] % 10, v[4], v[5], v[6], v[7], v[8], v[9],
-             v[5] & 1, (v[5] >> 1) & 1, (v[5] >> 2) & 1, (v[5] >> 3) & 1);
+             R"({"seq":%ld,"temp":%ld.%ld,"rh":%ld,"wbgt":%ld.%ld,"risk":%ld,"flags":%ld,"mins":%ld})",
+             v[0], v[1] / 10, v[1] % 10, v[2], v[3] / 10, v[3] % 10, v[4], v[5], v[6]);
 
     if (mqtt.connected())
     {
@@ -127,8 +121,7 @@ void setup()
     ledOff();
     Serial.begin(9600);
     mqtt.setServer(BROKER, BROKER_PORT);
-    mqtt.setBufferSize(384);
-    mqtt.setSocketTimeout(4);
+    mqtt.setBufferSize(256);
     connectWifi();
 }
 
@@ -144,7 +137,7 @@ void loop()
 
     if (!mqtt.connected())
     {
-        // one short blink per attempt, every 3 seconds
+        // one slow blink per attempt, every 3 seconds
         if (millis() - lastTry > 3000)
         {
             lastTry = millis();
@@ -160,14 +153,6 @@ void loop()
     else
     {
         mqtt.loop();
-    }
-
-    // tell the lpc whether this uplink is usable
-    if (millis() - lastStatus > 1000)
-    {
-        lastStatus = millis();
-        Serial.print("W,");
-        Serial.println(mqtt.connected() ? 1 : 0);
     }
 
     while (Serial.available())
